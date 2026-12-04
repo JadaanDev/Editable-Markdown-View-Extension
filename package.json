@@ -1,0 +1,121 @@
+{
+  "name": "editable-markdown-view",
+  "displayName": "Editable Markdown View",
+  "description": "Right-click any .md file to edit rendered Markdown (headings, lists, tasks, code blocks, and GFM tables with RTL/LTR support) and save directly back to the real file.",
+  "version": "1.0.2",
+  "publisher": "JadaanDev",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JadaanDev/Editable-Markdown-View-Extension.git"
+  },
+  "homepage": "https://github.com/JadaanDev-SocialCenter/Editable-Markdown-View-Extension#readme",
+  "bugs": {
+    "url": "https://github.com/JadaanDev-SocialCenter/Editable-Markdown-View-Extension/issues"
+  },
+  "keywords": [
+    "markdown",
+    "wysiwyg",
+    "editor",
+    "tables",
+    "rtl",
+    "editable",
+    "rich-text"
+  ],
+  "galleryBanner": {
+    "color": "#0b0c0e",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Formatters"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "editableMarkdown.editor",
+        "displayName": "Editable Markdown View",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      {
+        "command": "editableMarkdown.openEditor",
+        "title": "Open in Editable Markdown View",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "editableMarkdown.openSource",
+        "title": "Open Raw Markdown Source",
+        "icon": "$(code)"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "editableMarkdown.openEditor",
+          "when": "resourceExtname == .md || resourceExtname == .markdown",
+          "group": "navigation@10"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "editableMarkdown.openEditor",
+          "when": "resourceLangId == markdown",
+          "group": "navigation@10"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "editableMarkdown.openEditor",
+          "when": "resourceLangId == markdown && activeCustomEditorId != editableMarkdown.editor",
+          "group": "navigation@10"
+        },
+        {
+          "command": "editableMarkdown.openSource",
+          "when": "activeCustomEditorId == editableMarkdown.editor",
+          "group": "navigation@10"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.config.js",
+    "typecheck": "tsc --noEmit",
+    "package": "npm run build && vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.35.1",
+    "@tiptap/extension-link": "^3.35.1",
+    "@tiptap/extension-placeholder": "^3.35.1",
+    "@tiptap/extension-table": "^3.35.1",
+    "@tiptap/extension-table-cell": "^3.35.1",
+    "@tiptap/extension-table-header": "^3.35.1",
+    "@tiptap/extension-table-row": "^3.35.1",
+    "@tiptap/extension-task-item": "^3.35.1",
+    "@tiptap/extension-task-list": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "tiptap-markdown": "^0.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,287 @@
+:root {
+  color-scheme: var(--vscode-color-scheme, dark);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--vscode-editor-background, #0d0e12);
+  color: var(--vscode-editor-foreground, #e5e5e8);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "IBM Plex Sans Arabic", Inter, system-ui, sans-serif;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--vscode-editorWidget-background, #14161d);
+  border-top: 2px solid #22d3ee;
+  border-bottom: 1px solid var(--vscode-panel-border, rgba(255, 255, 255, 0.1));
+}
+
+.ext-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(34, 211, 238, 0.16);
+  color: #22d3ee;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.toolbar-group.hidden {
+  display: none;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.tb-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--vscode-panel-border, rgba(255, 255, 255, 0.12));
+  margin: 0 2px;
+}
+
+.tb-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--vscode-editor-foreground, #d4d7e0);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  line-height: 1.3;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.tb-btn:hover {
+  background: var(--vscode-toolbar-hoverBackground, rgba(255, 255, 255, 0.08));
+}
+
+.tb-btn.is-active {
+  background: var(--vscode-button-secondaryBackground, rgba(34, 211, 238, 0.18));
+  border-color: var(--vscode-focusBorder, rgba(34, 211, 238, 0.55));
+  color: var(--vscode-textLink-foreground, #22d3ee);
+}
+
+.tb-btn.tb-primary {
+  background: var(--vscode-button-background, #0891b2);
+  color: var(--vscode-button-foreground, #ffffff);
+  font-weight: 600;
+}
+
+.tb-btn.tb-primary:hover {
+  background: var(--vscode-button-hoverBackground, #06b6d4);
+}
+
+.tb-btn.tb-danger:hover {
+  background: rgba(248, 113, 113, 0.18);
+  color: #f87171;
+}
+
+.status-pill {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  margin-right: 4px;
+}
+
+.status-pill.is-dirty {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.editor-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 20px 80px;
+}
+
+.markdown-body {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.markdown-body .ProseMirror {
+  outline: none;
+  min-height: calc(100vh - 150px);
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+.markdown-body .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--vscode-descriptionForeground, #6f707f);
+  pointer-events: none;
+  height: 0;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  margin-top: 1.4em;
+  margin-bottom: 0.55em;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--vscode-editor-foreground, #ffffff);
+}
+
+.markdown-body h1 {
+  font-size: 1.9em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--vscode-panel-border, rgba(255, 255, 255, 0.12));
+}
+
+.markdown-body h2 {
+  font-size: 1.45em;
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid var(--vscode-panel-border, rgba(255, 255, 255, 0.08));
+}
+
+.markdown-body h3 {
+  font-size: 1.2em;
+}
+
+.markdown-body p {
+  margin: 0.65em 0;
+}
+
+.markdown-body a {
+  color: var(--vscode-textLink-foreground, #22d3ee);
+  text-decoration: underline;
+}
+
+.markdown-body code {
+  font-family: var(--vscode-editor-font-family, "JetBrains Mono", Consolas, monospace);
+  font-size: 0.88em;
+  background: var(--vscode-textCodeBlock-background, rgba(255, 255, 255, 0.08));
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.markdown-body pre {
+  background: var(--vscode-textCodeBlock-background, #161821);
+  border: 1px solid var(--vscode-panel-border, rgba(255, 255, 255, 0.1));
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  margin: 1em 0;
+}
+
+.markdown-body pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 13px;
+}
+
+.markdown-body blockquote {
+  margin: 1em 0;
+  padding: 8px 14px;
+  border-inline-start: 3px solid var(--vscode-textLink-foreground, #22d3ee);
+  background: rgba(34, 211, 238, 0.05);
+  border-radius: 4px;
+  color: var(--vscode-descriptionForeground, #c8cbd6);
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  padding-inline-start: 1.6em;
+  margin: 0.6em 0;
+}
+
+.markdown-body ul[data-type="taskList"] {
+  list-style: none;
+  padding-inline-start: 0.2em;
+}
+
+.markdown-body ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0.35em 0;
+}
+
+.markdown-body ul[data-type="taskList"] li > label {
+  margin-top: 3px;
+  user-select: none;
+}
+
+.markdown-body ul[data-type="taskList"] li > div {
+  flex: 1;
+}
+
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid var(--vscode-panel-border, rgba(255, 255, 255, 0.14));
+  margin: 1.6em 0;
+}
+
+/* Editable GFM Tables */
+.markdown-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.1em 0;
+  table-layout: auto;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--vscode-panel-border, rgba(255, 255, 255, 0.16));
+  padding: 8px 11px;
+  vertical-align: top;
+  min-width: 72px;
+  position: relative;
+}
+
+.markdown-body th {
+  background: var(--vscode-editorWidget-background, rgba(255, 255, 255, 0.06));
+  font-weight: 700;
+  text-align: start;
+}
+
+.markdown-body td.selectedCell,
+.markdown-body th.selectedCell {
+  background: rgba(34, 211, 238, 0.12);
+}
+
+.markdown-body th p,
+.markdown-body td p {
+  margin: 0;
+}
