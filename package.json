@@ -2,7 +2,7 @@
   "name": "editable-markdown-view",
   "displayName": "Editable Markdown View",
   "description": "Right-click any .md file to edit rendered Markdown (headings, lists, tasks, code blocks, and GFM tables with RTL/LTR support) and save directly back to the real file.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publisher": "JadaanDev",
   "license": "MIT",
   "icon": "media/icon.png",

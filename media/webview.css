@@ -188,13 +188,19 @@ body {
 
 .markdown-body code {
   font-family: var(--vscode-editor-font-family, "JetBrains Mono", Consolas, monospace);
-  font-size: 0.88em;
+  font-size: 0.86em;
   background: var(--vscode-textCodeBlock-background, rgba(255, 255, 255, 0.08));
-  padding: 2px 5px;
-  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 1px 6px;
+  border-radius: 5px;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
 }
 
 .markdown-body pre {
+  direction: ltr;
+  text-align: left;
   background: var(--vscode-textCodeBlock-background, #161821);
   border: 1px solid var(--vscode-panel-border, rgba(255, 255, 255, 0.1));
   border-radius: 8px;
@@ -205,8 +211,10 @@ body {
 
 .markdown-body pre code {
   background: transparent;
+  border: none;
   padding: 0;
   font-size: 13px;
+  white-space: pre;
 }
 
 .markdown-body blockquote {
@@ -220,8 +228,74 @@ body {
 
 .markdown-body ul,
 .markdown-body ol {
-  padding-inline-start: 1.6em;
-  margin: 0.6em 0;
+  padding-inline-start: 1.65em;
+  margin: 0.65em 0;
+}
+
+.markdown-body ul[dir="rtl"],
+.markdown-body ol[dir="rtl"],
+.markdown-body ul:has(> li[dir="rtl"]),
+.markdown-body ol:has(> li[dir="rtl"]),
+#editor[data-dir-mode="rtl"] .ProseMirror ul,
+#editor[data-dir-mode="rtl"] .ProseMirror ol {
+  direction: rtl;
+  text-align: right;
+  padding-inline-start: 1.65em;
+  padding-inline-end: 0;
+}
+
+.markdown-body li[dir="rtl"],
+#editor[data-dir-mode="rtl"] .ProseMirror li,
+#editor[data-dir-mode="rtl"] .ProseMirror p,
+#editor[data-dir-mode="rtl"] .ProseMirror h1,
+#editor[data-dir-mode="rtl"] .ProseMirror h2,
+#editor[data-dir-mode="rtl"] .ProseMirror h3,
+#editor[data-dir-mode="rtl"] .ProseMirror h4,
+#editor[data-dir-mode="rtl"] .ProseMirror blockquote,
+#editor[data-dir-mode="rtl"] .ProseMirror table {
+  direction: rtl;
+  text-align: right;
+}
+
+#editor[data-dir-mode="ltr"] .ProseMirror ul,
+#editor[data-dir-mode="ltr"] .ProseMirror ol,
+#editor[data-dir-mode="ltr"] .ProseMirror li,
+#editor[data-dir-mode="ltr"] .ProseMirror p,
+#editor[data-dir-mode="ltr"] .ProseMirror h1,
+#editor[data-dir-mode="ltr"] .ProseMirror h2,
+#editor[data-dir-mode="ltr"] .ProseMirror h3,
+#editor[data-dir-mode="ltr"] .ProseMirror h4,
+#editor[data-dir-mode="ltr"] .ProseMirror blockquote,
+#editor[data-dir-mode="ltr"] .ProseMirror table {
+  direction: ltr !important;
+  text-align: left !important;
+}
+
+.markdown-body ul li,
+.markdown-body ol li {
+  margin: 0.35em 0;
+  line-height: 1.75;
+}
+
+.markdown-body ul li::marker {
+  color: #22d3ee;
+}
+
+.markdown-body ol li::marker {
+  color: #22d3ee;
+  font-weight: 600;
+}
+
+.markdown-body ul ul,
+.markdown-body ol ol,
+.markdown-body ul ol,
+.markdown-body ol ul {
+  margin: 0.35em 0 0.45em;
+  padding-inline-start: 1.55em;
+}
+
+.markdown-body li > p {
+  margin: 0.2em 0;
 }
 
 .markdown-body ul[data-type="taskList"] {

@@ -216,6 +216,8 @@ class EditableMarkdownEditorProvider implements vscode.CustomTextEditorProvider 
       </div>
       <div class="toolbar-spacer"></div>
       <div class="toolbar-group">
+        <button type="button" class="tb-btn" data-cmd="dirMode" id="dirModeBtn" title="Toggle Direction Mode (Auto / RTL / LTR)">Auto</button>
+        <span class="tb-sep"></span>
         <span id="saveStatus" class="status-pill">Saved</span>
         <button type="button" class="tb-btn tb-primary" data-cmd="save" title="Save File (Ctrl+S)">Save</button>
         <button type="button" class="tb-btn" data-cmd="openSource" title="Open Raw Markdown Source">Source</button>

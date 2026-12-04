@@ -1,4 +1,5 @@
 import { Editor, Extension } from '@tiptap/core';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
 import Link from '@tiptap/extension-link';
 import Placeholder from '@tiptap/extension-placeholder';
 import { Table } from '@tiptap/extension-table';
@@ -18,27 +19,99 @@ declare function acquireVsCodeApi(): {
 
 const vscode = acquireVsCodeApi();
 
-// Automatically apply dir="auto" on block elements so Arabic and English render naturally side by side
+const editorEl = document.getElementById('editor') as HTMLElement;
+const saveStatusEl = document.getElementById('saveStatus') as HTMLElement;
+const tableToolsEl = document.getElementById('tableTools') as HTMLElement;
+const dirModeBtn = document.getElementById('dirModeBtn') as HTMLButtonElement | null;
+
+type DirMode = 'auto' | 'rtl' | 'ltr';
+let dirMode: DirMode = 'auto';
+
+const RTL_CHAR_RE = /[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/g;
+const LTR_CHAR_RE = /[A-Za-z]/g;
+
+function detectTextDirection(text: string): 'rtl' | 'ltr' {
+  const rtlMatches = text.match(RTL_CHAR_RE);
+  const ltrMatches = text.match(LTR_CHAR_RE);
+  const rtlCount = rtlMatches ? rtlMatches.length : 0;
+  const ltrCount = ltrMatches ? ltrMatches.length : 0;
+  if (rtlCount === 0) return 'ltr';
+  if (rtlCount >= 3 || rtlCount >= ltrCount) return 'rtl';
+  return 'ltr';
+}
+
+const DIRECTIONAL_TYPES = new Set([
+  'paragraph',
+  'heading',
+  'bulletList',
+  'orderedList',
+  'taskList',
+  'listItem',
+  'taskItem',
+  'blockquote',
+  'table',
+  'tableCell',
+  'tableHeader',
+]);
+
+// Native ProseMirror attribute + appendTransaction plugin:
+// Computes 'rtl' or 'ltr' from node.textContent and stores it in node.attrs.dir
+// so <ul>, <ol>, <li>, <p>, <h1-h6>, <blockquote>, <table> always render dir="rtl" cleanly.
 const AutoDirExtension = Extension.create({
   name: 'autoDir',
   addGlobalAttributes() {
     return [
       {
-        types: ['paragraph', 'heading', 'listItem', 'taskItem', 'blockquote', 'tableCell', 'tableHeader'],
+        types: Array.from(DIRECTIONAL_TYPES),
         attributes: {
           dir: {
-            default: 'auto',
-            renderHTML: () => ({ dir: 'auto' }),
+            default: null,
+            parseHTML: (element) => element.getAttribute('dir'),
+            renderHTML: (attributes) => {
+              return attributes && attributes.dir ? { dir: attributes.dir } : {};
+            },
           },
         },
       },
     ];
   },
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: new PluginKey('autoDirPlugin'),
+        appendTransaction(_transactions, _oldState, newState) {
+          const tr = newState.tr;
+          let modified = false;
+
+          newState.doc.descendants((node, pos) => {
+            if (!DIRECTIONAL_TYPES.has(node.type.name)) {
+              return;
+            }
+            const desired = detectTextDirection(node.textContent || '');
+            if (node.attrs.dir !== desired) {
+              tr.setNodeMarkup(pos, undefined, { ...node.attrs, dir: desired });
+              modified = true;
+            }
+          });
+
+          if (!modified) {
+            return null;
+          }
+          tr.setMeta('addToHistory', false);
+          return tr;
+        },
+      }),
+    ];
+  },
 });
 
-const editorEl = document.getElementById('editor') as HTMLElement;
-const saveStatusEl = document.getElementById('saveStatus') as HTMLElement;
-const tableToolsEl = document.getElementById('tableTools') as HTMLElement;
+function applyDirModeToWrapper(): void {
+  if (dirMode === 'auto') {
+    editorEl.removeAttribute('data-dir-mode');
+  } else {
+    editorEl.setAttribute('data-dir-mode', dirMode);
+  }
+}
 
 let isApplyingExternalUpdate = false;
 let syncTimer: number | undefined;
@@ -78,6 +151,9 @@ const editor = new Editor({
     AutoDirExtension,
   ],
   content: '',
+  onCreate() {
+    applyDirModeToWrapper();
+  },
   onUpdate() {
     if (isApplyingExternalUpdate) {
       return;
@@ -222,6 +298,15 @@ function handleToolbarAction(cmd: string): void {
     case 'deleteTable':
       editor.chain().focus().deleteTable().run();
       break;
+    case 'dirMode': {
+      dirMode = dirMode === 'auto' ? 'rtl' : dirMode === 'rtl' ? 'ltr' : 'auto';
+      if (dirModeBtn) {
+        dirModeBtn.textContent = dirMode === 'auto' ? 'Auto' : dirMode.toUpperCase();
+        dirModeBtn.classList.toggle('is-active', dirMode !== 'auto');
+      }
+      applyDirModeToWrapper();
+      break;
+    }
     case 'save':
       flushSync();
       vscode.postMessage({ type: 'save' });
@@ -236,7 +321,6 @@ function handleToolbarAction(cmd: string): void {
 
 document.querySelectorAll<HTMLButtonElement>('.tb-btn[data-cmd]').forEach((btn) => {
   btn.addEventListener('mousedown', (e) => {
-    // Keep editor selection intact when clicking toolbar buttons
     e.preventDefault();
   });
   btn.addEventListener('click', () => {
@@ -252,6 +336,9 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     flushSync();
     vscode.postMessage({ type: 'save' });
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    handleToolbarAction('link');
   }
 });
 
@@ -272,6 +359,7 @@ window.addEventListener('message', (event) => {
     try {
       editor.commands.setContent(incoming, { emitUpdate: false });
       lastSentMarkdown = getMarkdown();
+      applyDirModeToWrapper();
     } finally {
       isApplyingExternalUpdate = false;
     }
@@ -284,5 +372,4 @@ window.addEventListener('message', (event) => {
   }
 });
 
-// Notify extension host that webview is ready to receive initial Markdown content
 vscode.postMessage({ type: 'ready' });
